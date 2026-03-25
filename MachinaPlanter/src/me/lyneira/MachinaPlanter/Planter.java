@@ -232,29 +232,72 @@ class Planter implements Machina {
 
         // Added bonus: Seed supply from automatic harvesting will stay stable,
         // players have to harvest manually if they want more seeds.
-        transaction.add(new ItemStack(Material.WHEAT));
-        transaction.add(new ItemStack(Material.SEEDS));
+        // --- Standard Ernte ---
+        transaction.add(new ItemStack(Material.WHEAT, 1));
+        transaction.add(new ItemStack(Material.SEEDS, 1 + random.nextInt(3)));
+
+// --- Bonus "Loot" (Wie beim Angeln) ---
+        int chance = random.nextInt(100); // Würfel eine Zahl zwischen 0 und 99
+
+        if (chance < 5) { // 5% Chance auf einen "Guten Fang"
+            // Ein seltener Fund im Dreck!
+            transaction.add(new ItemStack(Material.IRON_INGOT, 1));
+        }
+        else if (chance < 1) { // 1% Chance (Super selten!)
+            // Der Planter hat einen verlorenen Schatz ausgegraben
+            transaction.add(new ItemStack(Material.GOLD_INGOT, 1));
+        }
+        else if (chance > 95) { // 5% Chance auf Verpflegung
+            // Der Farmer hat beim Arbeiten ein Brot gebacken/gefunden
+            transaction.add(new ItemStack(Material.BREAD, 1));
+        }
+
+        /*// Speziell für deine Kartoffeln (wenn du auf 1.4.7 bist):
+        if (chance == 50) { // 1% extrem selten
+            // Eine Giftige Kartoffel (Poisonous Potato) - kam mit 1.4.2
+            transaction.add(new ItemStack(Material.POISONOUS_POTATO, 1));
+        }*/
         return doHarvest(crop, transaction);
     }
 
     private boolean harvestNetherWart(BlockLocation crop) throws PlantingFailedException {
         byte data = crop.getBlock().getData();
-        // Fully grown stage
-        if (data != 3)
-            return false;
+        if (data != 3) return false;
 
-        // Hardcoded drop as Block.getDrops() does not return nether stalk
-        // stacks.
         InventoryTransaction transaction = new InventoryTransaction(chestInventory());
-        transaction.add(new ItemStack(Material.NETHER_STALK, 2 + random.nextInt() % 4));
+
+        // Sicherer Random: 2 bis 5 Stück (Math.abs verhindert negative Drops)
+        int amount = 2 + Math.abs(random.nextInt()) % 4;
+        transaction.add(new ItemStack(Material.NETHER_STALK, amount));
+
+        // --- NEU: Der "Gute Fang" (Nether-Edition) ---
+        int luck = random.nextInt(100);
+        if (luck < 3) { // 3% Chance
+            transaction.add(new ItemStack(Material.BLAZE_POWDER, 1)); // Ein seltener Fund!
+        } else if (luck > 97) {
+            transaction.add(new ItemStack(Material.SOUL_SAND, 1)); // Etwas Dreck kam mit
+        }
+
         return doHarvest(crop, transaction);
     }
 
     private boolean harvestMelon(BlockLocation crop) throws PlantingFailedException {
-        // Hardcoded drop as Block.getDrops() returns 3-7 melons rather than
-        // melon slices.
         InventoryTransaction transaction = new InventoryTransaction(chestInventory());
-        transaction.add(new ItemStack(Material.MELON, 3 + random.nextInt() % 5));
+
+        // Korrektur: 3 bis 7 Melonen-Scheiben (Material.MELON sind die Slices!)
+        int amount = 3 + Math.abs(random.nextInt()) % 5;
+        transaction.add(new ItemStack(Material.MELON, amount));
+
+        // --- NEU: Der "Gute Fang" (Garten-Edition) ---
+        int luck = random.nextInt(100);
+        if (luck < 5) { // 5% Chance
+            // Man findet einen glitzernden Snack!
+            transaction.add(new ItemStack(Material.SPECKLED_MELON, 1));
+        } else if (luck == 42) { // 1% Easter Egg
+            // Ein goldener Apfel im Gebüsch? Warum nicht!
+            transaction.add(new ItemStack(Material.GOLDEN_APPLE, 1));
+        }
+
         return doHarvest(crop, transaction);
     }
 

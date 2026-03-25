@@ -4,3 +4,11 @@
 .externalToolBuilders
 bin
 jar
+# Ignoriere alle Libraries im lib-Ordner
+/lib/
+*.jar
+
+# Ignoriere den IntelliJ-Output
+/out/
+/.idea/
+*.iml
